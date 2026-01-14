@@ -1,0 +1,72 @@
+const express = require('express');
+const app = express();
+const multer = require('multer');
+const path = require('path')
+app.listen(3000);
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb)
+    {
+        var folderName = "other"
+        console.log(file)
+        if (file.mimetype == "image/jpeg")
+        {
+            folderName = "images"
+        }
+        if (file.mimetype == "text/css")
+        {
+            folderName = "styles"
+        }
+        return cb(null, path.join('./uploads', folderName))
+    },
+    filename: function (req, file, cb)
+    {
+        return cb(null, `${Date.now()}${path.extname(file.originalname)}`)
+    }
+})
+
+// const upload = multer({ dest: `uploads/` });
+
+const upload = multer({ storage: storage });
+
+app.use(express.urlencoded({ extended: true }))
+
+//Global middleware
+// app.use(upload);
+
+app.get('/user', (req, res) =>
+{
+    res.sendFile("user.html", { root: "." });
+
+})
+
+//local middleware
+app.post('/register', upload.single("profilePic"), (req, res) =>
+{
+    console.log(req.file);
+    res.send("file uploaded")
+})
+
+// app.post('/register', upload.array("profilePic", 3), (req, res) =>
+// {
+//     console.log(req.body)
+//     console.log(req.files);
+//     res.send("file uploaded")
+// })
+
+
+/*
+Summary:
+
+upload.single('fieldname')
+
+upload.array('fieldname',maxCount)
+
+upload.fields([{name:'',maxCount},{}])
+
+.single('fieldname') → upload one file.
+
+.array('fieldname', maxCount) → upload multiple files under the same field.
+
+.fields([{ name: 'f1', maxCount: N }, { name: 'f2', maxCount: M }])
+*/
